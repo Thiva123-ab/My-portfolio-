@@ -16,9 +16,9 @@
     "publicRepos": 21,
     "totalStars": 0,
     "totalContributions": 518,
-    "currentStreak": 6,
+    "currentStreak": 0,
     "longestStreak": 15,
-    "pullRequests": 29,
+    "pullRequests": 33,
     "issues": 9,
     "commitsThisYear": 518
   },
@@ -5950,7 +5950,7 @@
     }
   ],
   "meta": {
-    "fetchedAt": "2026-11-29T06:08:23.751Z",
+    "fetchedAt": "2026-11-30T06:49:20.506Z",
     "isFallback": false,
     "source": "github-api"
   }
