@@ -10,13 +10,13 @@
     "followers": 5,
     "following": 6,
     "htmlUrl": "https://github.com/Thiva123-ab",
-    "lastActive": "2026-11-27T04:15:05Z"
+    "lastActive": "2026-12-03T10:16:54Z"
   },
   "stats": {
     "publicRepos": 21,
     "totalStars": 0,
     "totalContributions": 520,
-    "currentStreak": 1,
+    "currentStreak": 0,
     "longestStreak": 15,
     "pullRequests": 33,
     "issues": 9,
@@ -5645,6 +5645,24 @@
   ],
   "events": [
     {
+      "id": "29175648291",
+      "type": "PushEvent",
+      "repoName": "Smart-Time-Management-MobileApp",
+      "repoFullName": "Thiva123-ab/Smart-Time-Management-MobileApp",
+      "repoUrl": "https://github.com/Thiva123-ab/Smart-Time-Management-MobileApp",
+      "createdAt": "2026-12-03T10:16:54Z",
+      "summary": "Pushed 1 commit: \"Code updates\""
+    },
+    {
+      "id": "29144232081",
+      "type": "PushEvent",
+      "repoName": "Smart-Time-Management-MobileApp",
+      "repoFullName": "Thiva123-ab/Smart-Time-Management-MobileApp",
+      "repoUrl": "https://github.com/Thiva123-ab/Smart-Time-Management-MobileApp",
+      "createdAt": "2026-12-03T09:55:58Z",
+      "summary": "Pushed 1 commit: \"Code updates\""
+    },
+    {
       "id": "28576552844",
       "type": "PushEvent",
       "repoName": "Autosync-",
@@ -5714,24 +5732,6 @@
       "repoFullName": "Thiva123-ab/devops-practical",
       "repoUrl": "https://github.com/Thiva123-ab/devops-practical",
       "createdAt": "2026-11-20T18:55:42Z",
-      "summary": "Pushed 1 commit: \"Code updates\""
-    },
-    {
-      "id": "27955298868",
-      "type": "PushEvent",
-      "repoName": "devops-practical",
-      "repoFullName": "Thiva123-ab/devops-practical",
-      "repoUrl": "https://github.com/Thiva123-ab/devops-practical",
-      "createdAt": "2026-11-20T18:54:46Z",
-      "summary": "Pushed 1 commit: \"Code updates\""
-    },
-    {
-      "id": "27921910692",
-      "type": "PushEvent",
-      "repoName": "devops-practical",
-      "repoFullName": "Thiva123-ab/devops-practical",
-      "repoUrl": "https://github.com/Thiva123-ab/devops-practical",
-      "createdAt": "2026-11-20T07:04:36Z",
       "summary": "Pushed 1 commit: \"Code updates\""
     }
   ],
@@ -5950,7 +5950,7 @@
     }
   ],
   "meta": {
-    "fetchedAt": "2026-12-04T00:10:41.915Z",
+    "fetchedAt": "2026-12-05T06:33:58.341Z",
     "isFallback": false,
     "source": "github-api"
   }
