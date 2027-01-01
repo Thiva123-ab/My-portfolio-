@@ -200,7 +200,7 @@ export default function ResumePage() {
                     Computer Science undergraduate and full-stack developer experienced in building scalable web applications with
                     Java, Spring Boot, Python, React.js, Next.js and Tailwind CSS. Skilled in designing secure REST APIs, role-based
                     backends, responsive interfaces and AI/ML-driven features, with Git-based collaboration, Docker and CI/CD.
-                    Seeking a software engineering internship to build impactful solutions.
+                    Open to full-stack developer roles and internships where I can ship impactful systems.
                   </p>
                 </section>
 

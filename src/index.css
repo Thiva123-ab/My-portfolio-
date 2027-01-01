@@ -308,53 +308,75 @@ img {
   gap: 10px;
 }
 
+.loader-pct {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.loader-pct-num {
+  font-size: clamp(3.2rem, 10vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  background: linear-gradient(180deg, #ffffff 0%, #c9c4ff 55%, #18e0c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 18px rgba(124, 92, 255, 0.35));
+}
+
+.loader-pct-unit {
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--accent-2);
+  opacity: 0.9;
+}
+
 .loader-text {
   display: flex;
-  gap: 4px;
   gap: 6px;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2rem, 8vw, 4rem);
-  letter-spacing: 0.1em;
   font-size: clamp(2.2rem, 7vw, 3.6rem);
   letter-spacing: 0.14em;
   color: var(--text);
-  text-shadow: 0 0 32px rgba(124, 92, 255, 0.35);
 }
 
-.loader-text span {
+.loader-letter {
+  position: relative;
+  display: inline-block;
   opacity: 0;
-  transform: translateY(40px);
-  animation: loadUp 0.6s var(--ease) forwards;
   transform: translateY(35px) scale(0.9);
   animation: loadUp 0.65s var(--ease) forwards;
+  color: rgba(255, 255, 255, 0.12);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
 }
 
-.loader-text span:nth-child(1) {
-  animation-delay: 0.05s;
-}
-
-.loader-text span:nth-child(2) {
-  animation-delay: 0.13s;
-}
-
-.loader-text span:nth-child(3) {
-  animation-delay: 0.21s;
-}
-
-.loader-text span:nth-child(4) {
-  animation-delay: 0.29s;
-}
-
-.loader-text span:nth-child(5) {
-  animation-delay: 0.37s;
-  color: var(--accent);
+.loader-letter::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, #ffffff 10%, #c9c4ff 50%, #18e0c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  clip-path: inset(calc(100% - var(--fill, 0%)) 0 0 0);
+  filter: drop-shadow(0 0 10px rgba(24, 224, 200, 0.35));
+  transition: clip-path 0.08s ease-out;
 }
 
 @keyframes loadUp {
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -378,13 +400,6 @@ img {
     color: var(--accent-2);
     opacity: 1;
     text-shadow: 0 0 12px rgba(24, 224, 200, 0.5);
-  }
-}
-
-@keyframes loadUp {
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 

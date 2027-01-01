@@ -41,7 +41,7 @@ export default function Contact() {
         <div className="contact-left-col">
           <Reveal delay={0.05}>
             <p className="contact-lead-text">
-              Have an internship opportunity, full-stack software project, or technical inquiry?
+              Have a full-stack role, collaboration, or technical inquiry?
               Reach out directly through any of the channels below. Replies are sent within 24–48 hours.
             </p>
           </Reveal>

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Internship portfolio for Thivanka Tharuka — React 18 + Vite, GitHub Pages.",
+  "description": "Full Stack Developer portfolio for Thivanka Tharuka — React 18 + Vite.",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/generate-cv.mjs && vite build",

@@ -3,7 +3,7 @@ import { Send, CheckCircle2, AlertCircle, Clock, Loader2, Sparkles, RefreshCw } 
 import { SITE } from "../../data/site.js";
 
 const QUICK_SUBJECTS = [
-  "Internship Opportunity",
+  "Full-Stack Opportunity",
   "Project Collaboration",
   "Technical Inquiry",
   "Other Inquiry",
@@ -100,7 +100,7 @@ export default function ContactForm() {
 
       const result = await response.json().catch(() => ({}));
 
-      if (response.ok && result.success) {
+      if (response.ok && result.success && result.delivered !== false) {
         setSubmitStatus("success");
         setFormData({ name: "", email: "", subject: "", message: "", hp: "" });
       } else {
@@ -268,7 +268,7 @@ export default function ContactForm() {
               type="text"
               enterKeyHint="next"
               className="contact-input"
-              placeholder="e.g. Software Engineering Internship / Team Inquiry"
+              placeholder="e.g. Full-stack role, collaboration, or team inquiry"
               value={formData.subject}
               onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
             />
@@ -297,7 +297,7 @@ export default function ContactForm() {
               rows={4}
               enterKeyHint="send"
               className={`contact-textarea ${fieldErrors.message ? "has-error" : ""}`}
-              placeholder="Describe your opportunity, team requirements, or technical inquiry..."
+              placeholder="Describe the role, collaboration, or technical inquiry..."
               value={formData.message}
               onChange={handleMessageChange}
               aria-invalid={!!fieldErrors.message}

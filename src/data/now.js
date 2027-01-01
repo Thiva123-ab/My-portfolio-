@@ -16,5 +16,5 @@ export const NOW = {
       text: "System design fundamentals, high-throughput message broker architectures, and clean hexagonal architecture.",
     },
   ],
-  availableFor: "Full-Stack Software Engineering Internships & Collaborative Projects",
+  availableFor: "Full-stack roles, internships, and collaborative projects",
 };

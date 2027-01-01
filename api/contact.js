@@ -23,6 +23,36 @@ function isRateLimited(ip) {
   return false;
 }
 
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function sendViaFormSubmit({ toEmail, name, email, subject, message }) {
+  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      name,
+      email,
+      _replyto: email,
+      _subject: `[Portfolio] ${subject || `Message from ${name}`}`,
+      message,
+      _template: "box",
+      _captcha: "false",
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  return res.ok && (data.success === true || data.success === "true");
+}
+
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json");
 
@@ -75,10 +105,15 @@ export default async function handler(req, res) {
       });
     }
 
-    // 5. Deliver via Resend if RESEND_API_KEY is configured
     const resendApiKey = process.env.RESEND_API_KEY;
     const toEmail = process.env.CONTACT_TO_EMAIL || "thivankatharuka36@gmail.com";
     const fromEmail = process.env.CONTACT_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>";
+    const safeName = escapeHtml(trimmedName);
+    const safeEmail = escapeHtml(trimmedEmail);
+    const safeSubject = escapeHtml(trimmedSubject || "General Inquiry");
+    const safeMessage = escapeHtml(trimmedMessage);
+
+    let delivered = false;
 
     if (resendApiKey) {
       const emailPayload = {
@@ -89,13 +124,13 @@ export default async function handler(req, res) {
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; padding: 24px; color: #1a1a1a; line-height: 1.6;">
             <h2 style="color: #6366f1; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;">New Portfolio Contact</h2>
-            <p><strong>From:</strong> ${trimmedName} (${trimmedEmail})</p>
-            <p><strong>Subject:</strong> ${trimmedSubject || "General Inquiry"}</p>
+            <p><strong>From:</strong> ${safeName} (${safeEmail})</p>
+            <p><strong>Subject:</strong> ${safeSubject}</p>
             <div style="background: #f9fafb; border-left: 4px solid #6366f1; padding: 16px; margin: 20px 0; border-radius: 4px;">
-              <p style="white-space: pre-wrap; margin: 0;">${trimmedMessage}</p>
+              <p style="white-space: pre-wrap; margin: 0;">${safeMessage}</p>
             </div>
             <p style="font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px;">
-              Sent via https://www.thivankatharuka.tech · IP: ${ip}
+              Sent via https://www.thivankatharuka.tech
             </p>
           </div>
         `,
@@ -110,22 +145,33 @@ export default async function handler(req, res) {
         body: JSON.stringify(emailPayload),
       });
 
-      if (!resendRes.ok) {
+      if (resendRes.ok) {
+        delivered = true;
+      } else {
         const errorText = await resendRes.text();
         console.error("[api/contact] Resend error:", errorText);
-        // Fall back to accepting message and instructing client
-        return res.status(200).json({
-          success: true,
-          delivered: false,
-          message: "Message logged successfully.",
-        });
       }
-    } else {
-      console.info("[api/contact] Form submission received (RESEND_API_KEY not configured):", {
-        name: trimmedName,
-        email: trimmedEmail,
-        subject: trimmedSubject,
-        messageLength: trimmedMessage.length,
+    }
+
+    if (!delivered) {
+      try {
+        delivered = await sendViaFormSubmit({
+          toEmail,
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+        });
+      } catch (fallbackErr) {
+        console.error("[api/contact] FormSubmit fallback failed:", fallbackErr);
+      }
+    }
+
+    if (!delivered) {
+      return res.status(502).json({
+        success: false,
+        delivered: false,
+        error: "Message could not be delivered. Please email me directly.",
       });
     }
 

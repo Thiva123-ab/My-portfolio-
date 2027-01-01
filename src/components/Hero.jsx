@@ -283,7 +283,7 @@ export default function Hero({ mobileAlign = "center" }) {
               <span className="hero-mobile-info-dot" aria-hidden="true">•</span>
               <span className="hero-mobile-info-item text-teal">
                 <span className="hero-typing-dot shrink-0" aria-hidden="true" />
-                <span>Open to Internships</span>
+                <span>Open to Opportunities</span>
               </span>
             </div>
           </motion.div>
@@ -434,7 +434,7 @@ export default function Hero({ mobileAlign = "center" }) {
                   <span className="trust-dot" aria-hidden="true">•</span>
                   <span className="trust-item">
                     <span className="trust-pulse" aria-hidden="true" />
-                    <span className="trust-status-text">Open to Internships</span>
+                    <span className="trust-status-text">Open to Opportunities</span>
                   </span>
                 </div>
               </motion.div>

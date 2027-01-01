@@ -1,7 +1,7 @@
 export const SITE = {
   name: "Thivanka Tharuka",
   legalName: "Gunamunige Thivanka Tharuka Priyantha",
-  role: "Software Engineer Intern",
+  role: "Full Stack Developer",
   school: "NSBM Green University",
   degree: "BSc (Hons) in Computer Science",
   years: "2024–2028",
