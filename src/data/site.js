@@ -22,6 +22,8 @@ export const SITE = {
   timezone: "UTC+5:30",
   timeZoneId: "Asia/Colombo",
   calLink: null, // [ADD: Calendly / cal.com URL e.g. "https://cal.com/thivanka/15min"]
+  // Public Web3Forms access key (safe in the client). Set VITE_WEB3FORMS_ACCESS_KEY to override.
+  web3formsAccessKey: "",
   description:
     "Computer Science undergraduate at NSBM (2024–2028) & Full Stack Developer. Building scalable, high-performance web and mobile applications with Java, Spring Boot, React, and Kotlin.",
 };

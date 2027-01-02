@@ -32,27 +32,6 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-async function sendViaFormSubmit({ toEmail, name, email, subject, message }) {
-  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      name,
-      email,
-      _replyto: email,
-      _subject: `[Portfolio] ${subject || `Message from ${name}`}`,
-      message,
-      _template: "box",
-      _captcha: "false",
-    }),
-  });
-  const data = await res.json().catch(() => ({}));
-  return res.ok && (data.success === true || data.success === "true");
-}
-
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json");
 
@@ -61,7 +40,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const ip = req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown";
+    const rawIp = req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown";
+    const ip = String(rawIp).split(",")[0].trim();
 
     // 1. Rate Limiting Check
     if (isRateLimited(ip)) {
@@ -71,7 +51,11 @@ export default async function handler(req, res) {
       });
     }
 
-    const { name, email, subject, message, hp, renderedAt } = req.body || {};
+    const body =
+      typeof req.body === "string"
+        ? JSON.parse(req.body || "{}")
+        : req.body || {};
+    const { name, email, subject, message, hp, renderedAt } = body;
 
     // 2. Anti-spam Honeypot Check
     if (hp) {
@@ -154,24 +138,10 @@ export default async function handler(req, res) {
     }
 
     if (!delivered) {
-      try {
-        delivered = await sendViaFormSubmit({
-          toEmail,
-          name: trimmedName,
-          email: trimmedEmail,
-          subject: trimmedSubject,
-          message: trimmedMessage,
-        });
-      } catch (fallbackErr) {
-        console.error("[api/contact] FormSubmit fallback failed:", fallbackErr);
-      }
-    }
-
-    if (!delivered) {
       return res.status(502).json({
         success: false,
         delivered: false,
-        error: "Message could not be delivered. Please email me directly.",
+        error: "Email service is not configured.",
       });
     }
 

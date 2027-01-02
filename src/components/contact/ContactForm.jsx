@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, CheckCircle2, AlertCircle, Clock, Loader2, Sparkles, RefreshCw } from "lucide-react";
-import { SITE } from "../../data/site.js";
+import { Send, CheckCircle2, AlertCircle, Clock, Loader2, RefreshCw, MessageCircle } from "lucide-react";
+import {
+  buildMailtoHref,
+  buildWhatsAppHref,
+  sendViaContactApi,
+  sendViaFormSubmit,
+  sendViaWeb3Forms,
+} from "../../lib/deliverContact.js";
 
 const QUICK_SUBJECTS = [
   "Full-Stack Opportunity",
@@ -88,28 +94,67 @@ export default function ContactForm() {
     setSubmitStatus(null);
     setErrorMessage("");
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          renderedAt: mountedAt,
-        }),
-      });
-
-      const result = await response.json().catch(() => ({}));
-
-      if (response.ok && result.success && result.delivered !== false) {
-        setSubmitStatus("success");
-        setFormData({ name: "", email: "", subject: "", message: "", hp: "" });
-      } else {
-        throw new Error(result.error || "Failed to send message via server.");
+    const payload = { ...formData };
+    const markSuccess = () => {
+      setSubmitStatus("success");
+      setFormData({ name: "", email: "", subject: "", message: "", hp: "" });
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
       }
-    } catch (err) {
-      console.warn("[Contact Form] API delivery issue:", err.message);
+    };
+
+    try {
+      // 1. Primary (Client-side): Web3Forms if configured
+      try {
+        const web3 = await sendViaWeb3Forms(payload);
+        if (web3.ok) {
+          markSuccess();
+          return;
+        }
+      } catch (web3Err) {
+        console.warn("[Contact Form] Web3Forms:", web3Err.message);
+      }
+
+      // 2. Secondary (Server-side): /api/contact (Resend)
+      try {
+        const apiRes = await sendViaContactApi({ ...payload, renderedAt: mountedAt });
+        if (apiRes.ok) {
+          markSuccess();
+          return;
+        }
+        // Surface real client/rate-limit errors instead of masking them
+        if (apiRes.status === 400 || apiRes.status === 429) {
+          setErrorMessage(apiRes.error || "Please check your details and try again.");
+          setSubmitStatus("error");
+          return;
+        }
+      } catch (apiErr) {
+        console.warn("[Contact Form] API:", apiErr.message);
+      }
+
+      // 3. Zero-config Browser Fallback: FormSubmit AJAX (sends real Origin/Referer)
+      try {
+        const fsRes = await sendViaFormSubmit(payload);
+        if (fsRes.ok) {
+          markSuccess();
+          return;
+        }
+        if (fsRes.needsActivation) {
+          setErrorMessage(
+            "Form email activation is pending. Please check the inbox for the one-time FormSubmit activation link, or use email/WhatsApp below."
+          );
+          setSubmitStatus("error");
+          return;
+        }
+      } catch (fsErr) {
+        console.warn("[Contact Form] FormSubmit:", fsErr.message);
+      }
+
+      // 4. Final Graceful Fallback: Show inline options (Email app + WhatsApp)
+      setErrorMessage(
+        "Unable to deliver right now. You can send your pre-filled message directly via email or WhatsApp below."
+      );
       setSubmitStatus("error");
-      setErrorMessage(err.message || "Failed to transmit message.");
     } finally {
       setIsSubmitting(false);
     }
@@ -121,12 +166,8 @@ export default function ContactForm() {
     setFieldErrors({});
   };
 
-  // Fallback mailto link in case of network issue
-  const fallbackMailto = `mailto:${SITE.email}?subject=${encodeURIComponent(
-    formData.subject || `Inquiry from ${formData.name || "Portfolio Visitor"}`
-  )}&body=${encodeURIComponent(
-    `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-  )}`;
+  const fallbackMailto = buildMailtoHref(formData);
+  const fallbackWhatsApp = buildWhatsAppHref(formData);
 
   return (
     <div className="contact-form-card" role="region" aria-label="Direct Message Form">
@@ -159,6 +200,35 @@ export default function ContactForm() {
           >
             <RefreshCw size={14} />
             <span>Send Another Message</span>
+          </button>
+        </div>
+      ) : submitStatus === "handoff" ? (
+        <div className="contact-form-success" role="status" aria-live="polite">
+          <div className="contact-success-icon-wrap" aria-hidden="true">
+            <MessageCircle size={36} className="text-teal" />
+          </div>
+          <h4 className="contact-success-title">Finish sending on WhatsApp</h4>
+          <p className="contact-success-desc">
+            Your message is pre-filled. Tap send in WhatsApp (or email) so it reaches me directly.
+          </p>
+          <div className="contact-submit-wrap" style={{ marginTop: 16 }}>
+            <a href={fallbackWhatsApp} className="btn btn-primary btn-contact-submit" target="_blank" rel="noreferrer" data-cursor="hover">
+              <MessageCircle size={16} />
+              <span>Open WhatsApp</span>
+            </a>
+            <a href={fallbackMailto} className="btn btn-ghost btn-sm" data-cursor="hover">
+              <Send size={14} />
+              <span>Or send via email app</span>
+            </a>
+          </div>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm mt-4"
+            onClick={handleResetForm}
+            data-cursor="hover"
+          >
+            <RefreshCw size={14} />
+            <span>Back to form</span>
           </button>
         </div>
       ) : (
@@ -318,7 +388,15 @@ export default function ContactForm() {
               <div className="contact-error-text">
                 <p>{errorMessage || "Failed to transmit message."}</p>
                 <a href={fallbackMailto} className="contact-fallback-link">
-                  Click here to send directly via your email client →
+                  Send directly via your email app →
+                </a>
+                <a
+                  href={fallbackWhatsApp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-fallback-link"
+                >
+                  Or send on WhatsApp →
                 </a>
               </div>
             </div>
